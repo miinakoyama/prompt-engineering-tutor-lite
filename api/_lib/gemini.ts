@@ -34,7 +34,7 @@ if (!geminiKey) {
 const ai = new GoogleGenAI({ apiKey: geminiKey });
 
 const GEMINI_PRIMARY_MODEL =
-  process.env.GEMINI_MODEL || "gemini-3.1-flash-lite-preview";
+  process.env.GEMINI_MODEL || "gemini-3.1-flash-lite";
 const GEMINI_FALLBACK_MODELS = [
   "gemini-3-flash-preview",
   "gemini-2.5-flash",
