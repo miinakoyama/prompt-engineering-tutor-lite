@@ -1,10 +1,10 @@
 import {
-  callGeminiWithRetry,
+  callMistralWithRetry,
   extractFeedbackText,
   parseGradingResponse,
   type FeedbackScore,
   type Rubric,
-} from "./_lib/gemini.js";
+} from "./_lib/mistral.js";
 import {
   handleOptions,
   isBadRequestError,
@@ -105,7 +105,7 @@ ${formatScoreTemplate(body.rubric)}
   "feedback": "1-3 sentences on rationale clarity and grounding in the task only."
 }`;
 
-      const gradingResponse = await callGeminiWithRetry(gradingPrompt);
+      const gradingResponse = await callMistralWithRetry(gradingPrompt);
       let feedbackScore: FeedbackScore;
       try {
         feedbackScore = parseGradingResponse(gradingResponse, body.rubric);
@@ -123,7 +123,7 @@ ${formatScoreTemplate(body.rubric)}
       return;
     }
 
-    const promptResult = await callGeminiWithRetry(body.learnerPrompt);
+    const promptResult = await callMistralWithRetry(body.learnerPrompt);
     const methodContext = body.selectedMethod
       ? `\nSELECTED METHOD:\n${body.selectedMethod}\n\nLEARNER RATIONALE:\n"""${body.selectedRationale || ""}"""\n`
       : "";
@@ -160,7 +160,7 @@ ${formatScoreTemplate(body.rubric)}
   "feedback": "2-3 sentences of warm, constructive feedback."
 }`;
 
-    const gradingResponse = await callGeminiWithRetry(gradingPrompt);
+    const gradingResponse = await callMistralWithRetry(gradingPrompt);
     let feedbackScore: FeedbackScore;
     try {
       feedbackScore = parseGradingResponse(gradingResponse, body.rubric);
