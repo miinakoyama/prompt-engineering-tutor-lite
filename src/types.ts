@@ -1,16 +1,10 @@
-export type UserBackground = 'Academic Setting' | 'Working Professional';
-
 export type Technique = 'Zero-shot' | 'Few-shot' | 'Chain-of-Thought' | 'Technique Selection';
 
 export type PromptingMethod = 'Zero-shot' | 'Few-shot' | 'Chain-of-Thought';
 
 export type Level = 1 | 2 | 3;
 
-export type FlowStage = 'pretest' | 'learning' | 'posttest' | 'done';
-
-export type AssessmentPhase = 'pre' | 'post';
-
-export type AssessmentTaskId = 1 | 2 | 3 | 4;
+export type FlowStage = 'start' | 'learning' | 'done';
 
 export type PendingAction =
   | { kind: 'level'; level: Level }
@@ -41,6 +35,8 @@ export interface LogEntry {
   selectedChoice?: string;
   /** Technique Selection L1 MCQ: submission count (max 2). */
   mcqAttempts?: number;
+  /** After a wrong L1 answer, choices stay locked until Try Again. */
+  mcqAwaitingRetry?: boolean;
   choiceFeedback?: string;
   choiceRetryHint?: string;
   selectedMethod?: PromptingMethod;
@@ -57,11 +53,17 @@ export interface LogEntry {
   technique?: Technique;
   level?: Level;
   submittedPrompt?: string;
-  /** Technique Selection L2 Step 2: prompt submission count (max 2). */
+  /** Technique Selection L3 Step 2: prompt submission count (max 2). */
   promptAttempts?: number;
+  /** After a weak first prompt, the editor stays locked until Try Again. */
+  promptAwaitingRetry?: boolean;
   promptStepFeedback?: string;
   promptStepFeedbackScore?: FeedbackScore;
   promptStepRetryHint?: string;
+  previousPrompt?: string;
+  previousPromptFeedback?: string;
+  previousPromptFeedbackScore?: FeedbackScore;
+  showPreviousPromptFeedback?: boolean;
   title?: string;
   task?: string;
   reviewType?: 'choice' | 'feedback';
@@ -92,7 +94,13 @@ export interface ModuleLevel {
   /** Methodology hint only—must not restate the reference answer. */
   hint?: string;
   options?: string[];
-  choices?: { text: string; isCorrect: boolean; explanation: string }[];
+  choices?: {
+    text: string;
+    isCorrect: boolean;
+    explanation: string;
+    /** First-attempt hint only. Must not name the correct option. */
+    retryFeedback?: string;
+  }[];
   blanks?: string[];
   template?: string;
   referencePrompt?: string;
@@ -116,90 +124,5 @@ export interface Module {
   id: Technique;
   title: string;
   description: string;
-  byPersona: Record<UserBackground, ModuleContent>;
-}
-
-export interface AssessmentTaskBase {
-  id: AssessmentTaskId;
-  title: string;
-  technique: Technique | 'Method Selection';
-  scenario: string;
-  requirement: string;
-  referencePrompt: string;
-  rubric: Rubric;
-}
-
-export interface AssessmentTaskChoice {
-  id: string;
-  text: string;
-}
-
-export type AssessmentMcqTask = AssessmentTaskBase & {
-  choices: AssessmentTaskChoice[];
-  correctChoiceId: string;
-  requiresMethodSelection?: false;
-  referenceMethod?: never;
-  referenceRationale?: never;
-};
-
-export type AssessmentFreeResponseTask = AssessmentTaskBase & {
-  choices?: undefined;
-  correctChoiceId?: undefined;
-  requiresMethodSelection?: boolean;
-  referenceMethod?: PromptingMethod;
-  referenceRationale?: string;
-};
-
-export type AssessmentTask = AssessmentMcqTask | AssessmentFreeResponseTask;
-
-export interface AssessmentAnswer {
-  prompt: string;
-  selectedChoice?: string;
-  method?: PromptingMethod;
-  rationale?: string;
-}
-
-export type AssessmentAnswers = Record<AssessmentTaskId, AssessmentAnswer>;
-
-export interface AssessmentTaskScore {
-  taskId: AssessmentTaskId;
-  promptScore: FeedbackScore;
-  methodRationaleScore?: FeedbackScore;
-}
-
-export interface AssessmentScoreSet {
-  phase: AssessmentPhase;
-  taskScores: AssessmentTaskScore[];
-  totalScore: number;
-  maxScore: number;
-}
-
-export interface AssessmentSubmission {
-  phase: AssessmentPhase;
-  answers: AssessmentAnswers;
-}
-
-export interface AssessmentRecordPayload {
-  studentUsername: string;
-  background: UserBackground;
-  sessionId?: string;
-  durations: {
-    pretestSec: number;
-    posttestSec: number;
-    courseSec: number;
-  };
-  preSurvey: {
-    skillLevel: string;
-    confidence: string;
-  };
-  postSurvey: {
-    confidence: string;
-  };
-  pretest: AssessmentSubmission;
-  posttest: AssessmentSubmission;
-  scores: {
-    pretest: AssessmentScoreSet;
-    posttest: AssessmentScoreSet;
-  };
-  submittedAt: number;
+  content: ModuleContent;
 }

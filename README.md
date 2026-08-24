@@ -1,31 +1,26 @@
-# Prompt Engineering Tutor
+# Prompt Mentor
 
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/5ae6b943-0750-4e1c-ad7d-e0b141bdfeca
+A classroom tutor for learning prompt engineering. No login and no database — progress stays in the browser for the current session.
 
 ## Run Locally
 
-**Prerequisites:**  Node.js
-
+**Prerequisites:** Node.js 20+
 
 1. Install dependencies:
    `npm install`
 2. Create `.env.local` with:
-   - `GEMINI_API_KEY`
-   - `SUPABASE_URL`
-   - `SUPABASE_SERVICE_ROLE_KEY`
-   - `APP_ENV` (`local` for local run, `production` on Vercel)
-   - `ADMIN_DASHBOARD_PASSCODE`
-3. In Supabase SQL editor, run `supabase/schema.sql`.
+   - `MISTRAL_API_KEY` from [Mistral AI Studio](https://console.mistral.ai/) (free Experiment plan, phone verification, no credit card)
+3. In Mistral's admin console, turn **off** using API data for model training (Privacy / opt-out).
 4. Run the app:
-   `npm run dev`
+   `npm run dev:full`
 
-## Admin Dashboard
+`npm run dev` starts the Vite frontend only. Use `npm run dev:full` so `/api/grade-learning` is available.
 
-- Open `/admin` in the deployed app or local dev server.
-- Enter `ADMIN_DASHBOARD_PASSCODE`.
-- Use:
-  - **Load Data** to fetch sessions/pending attempts
-  - **Grade Pending** to grade pre/post submissions later
-  - **Export CSV/JSON** for analysis
+## Classroom shortcuts
+
+Open a specific module directly:
+
+- `/zero` — Zero-shot
+- `/few` — Few-shot
+- `/cot` — Chain-of-Thought
+- `/selection` — Technique Selection
